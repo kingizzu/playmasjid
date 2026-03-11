@@ -1,26 +1,1476 @@
-@import "tailwindcss";
+/* 
+ * E-MMKB - Islamic Center Website
+ * Main Stylesheet
+ */
 
+/* ----------------------------------------
+ * 1. General Styles
+ * ---------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+    --primary-color: #9b111e;
+    /* Ruby Red Primary */
+    --primary-dark: #7d0e18;
+    /* Darker Ruby Red */
+    --primary-light: #c41e3a;
+    /* Lighter Ruby Red */
+    --secondary-color: #333333;
+    /* Maintaining professional dark gray */
+    --secondary-light: #555555;
+    --text-color: #333333;
+    --light-text: #ffffff;
+    --background-color: #ffffff;
+    --accent-color: #228b22;
+    --error-color: #b71c1c;
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --border-radius: 30px;
+    /* More rounded professional buttons */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+    background-color: #f5f2ef;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--text-color);
+    background-color: #f5f2ef;
+    line-height: 1.6;
+    padding-top: 0 !important;
+    /* Remove gap */
+}
+
+main {
+    background-color: #f5f2ef !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+a {
+    color: var(--primary-dark);
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+a:hover {
+    color: var(--secondary-color);
+}
+
+.container {
+    padding: 0 15px;
+}
+
+.section-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.section-header h2 {
+    font-size: 2rem;
+    color: var(--secondary-color);
+    position: relative;
+    display: inline-block;
+    padding-bottom: 10px;
+}
+
+.section-header h2::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 3px;
+    background-color: var(--primary-color);
+}
+
+.section-icon {
+    height: 30px;
+    margin-left: 10px;
+    vertical-align: middle;
+}
+
+.btn {
+    border-radius: var(--border-radius);
+    padding: 8px 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--text-color);
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: var(--light-text);
+}
+
+.btn-outline-primary {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--primary-color);
+    color: var(--text-color);
+}
+
+.btn-warning {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--text-color);
+}
+
+.btn-warning:hover {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: var(--light-text);
+}
+
+/* Pattern Background */
+.pattern-bg {
+    background-image: url('/assets/mosque-pattern.svg') !important;
+    background-repeat: repeat;
+    background-size: 200px;
+    opacity: 0.05;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* ----------------------------------------
+ * 2. Header Styles
+ * ---------------------------------------- */
+.main-header {
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    box-shadow: 0 2px 10px var(--shadow-color);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+}
+
+.navbar {
+    padding: 0;
+}
+
+.navbar-brand {
+    color: var(--text-color);
+    font-weight: 700;
+    font-size: 1.8rem;
+}
+
+.logo {
+    height: 50px;
+}
+
+.logo-text {
+    font-weight: bold;
+    color: var(--secondary-color);
+}
+
+.navbar-nav .nav-link {
+    color: var(--secondary-color);
+    font-weight: 500;
+    padding: 15px;
+    margin: 0 5px;
+    transition: all 0.3s ease;
+}
+
+.navbar-nav .nav-link:hover {
+    color: var(--text-color);
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.search-form {
+    margin-right: 15px;
+}
+
+.search-form .form-control {
+    border-radius: var(--border-radius);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background-color: rgba(255, 255, 255, 0.9);
+}
+
+.search-btn {
+    background-color: var(--secondary-color);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius);
+}
+
+.search-btn:hover {
+    background-color: var(--secondary-light);
+}
+
+.auth-buttons .btn {
+    margin-left: 5px;
+}
+
+.login-btn {
+    background-color: transparent;
+    border: 1px solid var(--secondary-color);
+    color: var(--secondary-color);
+}
+
+.login-btn:hover {
+    background-color: var(--secondary-color);
+    color: white;
+}
+
+.signup-btn {
+    background-color: var(--secondary-color);
+    border: 1px solid var(--secondary-color);
+    color: white;
+}
+
+.signup-btn:hover {
+    background-color: var(--secondary-light);
+    border-color: var(--secondary-light);
+}
+
+/* ----------------------------------------
+ * 3. Hero Section
+ * ---------------------------------------- */
+.hero-section {
+    position: relative;
+    background-image: url('/assets/mosque-hero.jpg');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    padding: 180px 0;
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    text-align: left;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5));
+}
+
+.hero-section .container {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-section h1 {
+    font-size: 4rem;
+    font-weight: 800;
+    margin-bottom: 2rem;
+    text-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    line-height: 1.15;
+}
+
+.hero-section .lead {
+    font-size: 1.5rem;
+    margin-bottom: 3rem;
+    max-width: 800px;
+    opacity: 0.95;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.hero-section .btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--text-color);
+    font-weight: 600;
+    padding: 10px 25px;
+}
+
+.hero-section .btn-primary:hover {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: var(--light-text);
+}
+
+/* ----------------------------------------
+ * 4. Prayer Times Section (Modern V2)
+ * ---------------------------------------- */
+.prayer-times-section {
+    padding: 80px 0;
+    background-color: #fafafa;
+    position: relative;
+    text-align: center;
+}
+
+.waktu-solat-header {
+    margin-bottom: 50px;
+}
+
+.waktu-solat-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+.waktu-solat-title i {
+    font-size: 1.5rem;
+    color: var(--primary-color);
+}
+
+.waktu-solat-title::after {
+    content: '';
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 4px;
+    background-color: var(--primary-color);
+    border-radius: 2px;
+}
+
+.location-subtitle {
+    font-size: 1rem;
+    color: #999;
+    margin-top: 25px;
+}
+
+.next-prayer-card-v2 {
+    max-width: 500px;
+    margin: 40px auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
+    border-left: 6px solid var(--primary-color);
+    padding: 40px;
+    text-align: center;
+}
+
+.next-prayer-label {
+    color: var(--primary-color);
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.next-prayer-time-v2 {
+    font-size: 5rem;
+    font-weight: 800;
+    color: #333;
+    line-height: 1;
+    margin-bottom: 20px;
+}
+
+.countdown-label-v2 {
+    font-size: 0.95rem;
+    color: #999;
+    margin-bottom: 8px;
+}
+
+.countdown-digits-v2 {
+    color: #4CAF50;
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+.prayer-table-v2 {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.03);
+    border: none;
+    margin-top: 50px;
+}
+
+.prayer-table-v2 thead th {
+    background-color: var(--primary-color) !important;
+    color: white !important;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 20px 15px !important;
+    border: none !important;
+    letter-spacing: 1px;
+}
+
+.prayer-table-v2 tbody td {
+    padding: 20px 15px !important;
+    vertical-align: middle;
+    border-bottom: 1px solid #f8f8f8;
+    color: #555;
+    font-size: 1rem;
+}
+
+.prayer-table-v2 tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.prayer-table-v2 tbody tr:hover {
+    background-color: rgba(155, 17, 30, 0.03);
+}
+
+/* ----------------------------------------
+ * 5. Modern Card Sections (Info, Location, Qibla)
+ * ---------------------------------------- */
+.modern-sections-grid {
+    padding: 60px 0;
+    background-color: rgba(155, 17, 30, 0.02);
+}
+
+.modern-card {
+    background-color: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+}
+
+.modern-card:hover {
+    transform: translateY(-5px);
+}
+
+.modern-card-header {
+    padding: 20px;
+    text-align: center;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.modern-card-header h2 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin: 0;
+    text-transform: uppercase;
+    color: var(--primary-color);
+    letter-spacing: 1px;
+}
+
+.modern-card-header i {
+    font-size: 1.4rem;
+    color: white;
+    background-color: var(--primary-color);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modern-card-body {
+    padding: 25px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.bg-cream-light {
+    background-color: rgba(155, 17, 30, 0.05);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.mosque-map-modern {
+    height: 200px;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.mosque-map-modern img,
+.mosque-map-modern iframe {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: none;
+}
+
+.qibla-compass-modern {
+    width: 160px;
+    margin: 0 auto 20px;
+}
+
+.btn-card-action {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    padding: 12px 25px;
+    font-weight: 700;
+    width: 100%;
+    margin-top: auto;
+    transition: all 0.3s ease;
+}
+
+.btn-card-action:hover {
+    background-color: var(--primary-dark);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(155, 17, 30, 0.3);
+}
+
+/* ----------------------------------------
+ * 6. Social Media Section
+ * ---------------------------------------- */
+.sosial-media-section {
+    padding: 60px 0;
+    background-color: #f8f8f8;
+    text-align: center;
+}
+
+.sosial-media-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 40px;
+}
+
+.sosial-media-header h2 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--primary-color);
+    margin: 0;
+    position: relative;
+}
+
+.sosial-media-header h2::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 20%;
+    width: 60%;
+    height: 4px;
+    background-color: var(--primary-color);
+    border-radius: 2px;
+}
+
+.sosial-media-header i {
+    font-size: 2rem;
+    color: var(--primary-color);
+}
+
+.social-grid-modern {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 25px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.social-box-modern {
+    background-color: var(--primary-color);
+    border-radius: 20px;
+    padding: 25px 15px;
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.social-box-modern:hover {
+    transform: scale(1.05);
+    background-color: var(--primary-dark);
+    color: white;
+}
+
+.social-box-modern i {
+    font-size: 2.5rem;
+}
+
+.social-box-modern span {
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+/* ----------------------------------------
+ * 8. Footer
+ * ---------------------------------------- */
+.main-footer {
+    background-color: #4a080f;
+    /* Deep Ruby Red Footer */
+    color: white;
+    padding: 80px 0 40px;
+    border-top: 5px solid var(--primary-color);
+}
+
+.footer-title {
+    color: #ee855e;
+    /* Coral/Orange title from image */
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 25px;
+}
+
+.main-footer p,
+.main-footer address {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+}
+
+.footer-icon {
+    color: #ee855e;
+    font-size: 1.2rem;
+}
+
+.divider-border {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.social-link:hover {
+    background-color: var(--primary-color);
+    color: var(--secondary-color);
+    transform: translateY(-3px);
+}
+
+.newsletter-form .form-control {
+    background-color: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: white;
+}
+
+.newsletter-form .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.copyright {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.9rem;
+}
+
+/* ----------------------------------------
+ * 9. About Page
+ * ---------------------------------------- */
+.about-hero-section {
+    background-image: url('https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=1200&q=80');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    padding: 80px 0;
+    position: relative;
+    text-align: center;
+}
+
+.about-hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.7));
+}
+
+.about-hero-section .container {
+    position: relative;
+    z-index: 1;
+}
+
+.about-content-section {
+    padding: 60px 0;
+}
+
+.about-image img {
+    width: 100%;
+    border-radius: var(--border-radius);
+    box-shadow: 0 5px 15px var(--shadow-color);
+}
+
+.about-text h2 {
+    color: var(--secondary-color);
+    margin-bottom: 20px;
+}
+
+.about-text p {
+    margin-bottom: 15px;
+}
+
+.mosque-features-section,
+.imam-section,
+.prayer-section,
+.events-section {
+    padding: 60px 0;
+    background-color: #f9f9f9;
+}
+
+.mosque-features-section:nth-child(even),
+.imam-section:nth-child(even),
+.prayer-section:nth-child(even),
+.events-section:nth-child(even) {
+    background-color: white;
+}
+
+.feature-card,
+.imam-card {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: 0 5px 15px var(--shadow-color);
+    padding: 30px 20px;
+    height: 100%;
+    transition: all 0.3s ease;
+}
+
+.feature-card:hover,
+.imam-card:hover {
+    transform: translateY(-5px);
+}
+
+.feature-card i,
+.imam-card i {
+    color: var(--primary-color);
+    margin-bottom: 15px;
+}
+
+.feature-card h3,
+.imam-card h3 {
+    font-size: 1.3rem;
+    margin-bottom: 10px;
+}
+
+.imam-icon {
+    background-color: #f1f1f1;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+}
+
+.imam-icon i {
+    color: var(--secondary-color);
+    margin-bottom: 0;
+}
+
+.prayer-image img {
+    width: 100%;
+    border-radius: var(--border-radius);
+    box-shadow: 0 5px 15px var(--shadow-color);
+}
+
+.prayer-text {
+    padding: 30px;
+}
+
+.event-card {
+    display: flex;
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: 0 5px 15px var(--shadow-color);
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.event-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    padding: 15px;
+    min-width: 80px;
+}
+
+.event-date .day {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.event-date .month {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.event-details {
+    padding: 15px;
+    flex-grow: 1;
+}
+
+.event-details h3 {
+    margin-bottom: 10px;
+    font-size: 1.2rem;
+}
+
+.event-details p {
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.event-details i {
+    margin-right: 5px;
+    color: var(--primary-color);
+}
+
+/* ----------------------------------------
+ * 10. Qibla Page
+ * ---------------------------------------- */
+.qibla-hero-section {
+    background-image: url('https://images.unsplash.com/photo-1591604021695-0c69b7c05981?auto=format&fit=crop&w=1200&q=80');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    padding: 80px 0;
+    position: relative;
+    text-align: center;
+}
+
+.qibla-hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.7));
+}
+
+.qibla-hero-section .container {
+    position: relative;
+    z-index: 1;
+}
+
+.qibla-content-section {
+    padding: 60px 0;
+}
+
+.qibla-card {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: 0 5px 15px var(--shadow-color);
+    overflow: hidden;
+}
+
+.qibla-compass-container {
+    position: relative;
+    width: 250px;
+    height: 250px;
+    margin: 0 auto 20px;
+}
+
+.qibla-compass-large {
+    width: 100%;
+    height: 100%;
+}
+
+.compass-arrow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 10px;
+    height: 125px;
+    background-color: red;
+    transform-origin: bottom center;
+    transform: translate(-50%, -100%);
+    z-index: 1;
+    clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+}
+
+.qibla-info-card,
+.qibla-instructions-card {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: 0 5px 15px var(--shadow-color);
+    padding: 25px;
+    height: 100%;
+}
+
+.qibla-map-container {
+    margin-top: 40px;
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: 0 5px 15px var(--shadow-color);
+    padding: 25px;
+    overflow: hidden;
+}
+
+.qibla-map {
+    height: 400px;
+    width: 100%;
+    border-radius: var(--border-radius);
+}
+
+/* ----------------------------------------
+ * 11. Next Prayer Page
+ * ---------------------------------------- */
+.next-prayer-hero-section {
+    background-image: url('https://pixabay.com/get/gfeed159d294a77f38e92a7ddc3d8b74084a2f975d6ec4fc7f193463550f4edebaaefa007a48be45eab2a5766f9af40f88fc19700a17fa8254c1e337b5a91679a_1280.jpg');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    padding: 80px 0;
+    position: relative;
+    text-align: center;
+}
+
+.next-prayer-hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.7));
+}
+
+.next-prayer-hero-section .container {
+    position: relative;
+    z-index: 1;
+}
+
+.next-prayer-content-section {
+    padding: 60px 0;
+}
+
+.next-prayer-card,
+.today-prayers-card,
+.weekly-prayers-card,
+.prayer-reminder-card {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: 0 5px 15px var(--shadow-color);
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.next-prayer-header,
+.card-header {
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    padding: 15px 20px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.next-prayer-body,
+.card-body {
+    padding: 25px;
+}
+
+.next-prayer-time h3 {
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+}
+
+.time-display {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+}
+
+.time-remaining h4 {
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+}
+
+.countdown-timer {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+.countdown-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.countdown-item span:first-child {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--secondary-color);
+    line-height: 1;
+}
+
+.countdown-label {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.prayer-schedule {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 15px;
+}
+
+.prayer-item {
+    background-color: #f9f9f9;
+    border-radius: var(--border-radius);
+    padding: 15px;
+    text-align: center;
+}
+
+.prayer-name {
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--secondary-color);
+}
+
+.prayer-time {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+}
+
+.reminder-form {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+/* ----------------------------------------
+ * 12. Dashboard Sidebar Styles
+ * ---------------------------------------- */
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.dashboard-sidebar {
+    width: 250px;
+    background-color: #f0b95b;
+    /* Primary gold color */
+    color: #333333;
+    /* Dark text for better contrast */
+    height: calc(100vh - 65px);
+    /* Subtract header height */
+    position: fixed;
+    top: 65px;
+    /* Match the main-header height */
+    left: 0;
+    z-index: 999;
+    /* Below the header z-index */
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 3px 0 15px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-container.sidebar-collapsed .dashboard-sidebar {
+    width: 70px;
+}
+
+.logo-section {
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 70px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    background-color: #d9a347;
+    /* Darker gold for header */
+}
+
+.logo-link {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    width: 100%;
+    overflow: hidden;
+}
+
+.sidebar-logo {
+    width: 40px;
+    height: 40px;
+    transition: all 0.3s ease;
+}
+
+.sidebar-brand {
+    margin-left: 10px;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #333333;
+    /* Dark text color */
+    white-space: nowrap;
+    transition: all 0.3s ease;
+}
+
+.dashboard-container.sidebar-collapsed .sidebar-brand {
+    opacity: 0;
+    width: 0;
+}
+
+.sidebar-menu-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+    padding-bottom: 20px;
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 15px 0;
+}
+
+.sidebar-menu li {
+    margin-bottom: 5px;
+    position: relative;
+}
+
+.sidebar-menu li a {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    color: #333333;
+    /* Dark text color */
+    text-decoration: none;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    border-radius: 4px;
+    margin: 0 5px;
+}
+
+.sidebar-menu li a:hover {
+    color: #333333;
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.sidebar-menu li.active>a {
+    color: #333333;
+    background-color: #d9a347;
+    /* Match darker gold */
+    font-weight: 600;
+}
+
+.sidebar-menu li a i {
+    min-width: 40px;
+    font-size: 1.1rem;
+    display: flex;
+    justify-content: center;
+}
+
+.sidebar-menu li a span {
+    margin-left: 5px;
+    opacity: 1;
+    transition: all 0.3s ease;
+}
+
+.dashboard-container.sidebar-collapsed .sidebar-menu li a span {
+    opacity: 0;
+    width: 0;
+}
+
+.submenu-icon {
+    margin-left: auto;
+    transition: transform 0.3s ease;
+    font-size: 0.8rem !important;
+}
+
+.sidebar-menu li.active>a .submenu-icon {
+    transform: rotate(180deg);
+}
+
+.submenu {
+    list-style: none;
+    padding-left: 0;
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.3s ease;
+    background-color: rgba(0, 0, 0, 0.05);
+    /* Lighter background */
+    border-radius: 4px;
+    margin: 0 5px;
+}
+
+.sidebar-menu li.active>.submenu {
+    max-height: 500px;
+    /* Adjust this as needed */
+}
+
+.submenu li a {
+    padding-left: 55px;
+    font-size: 0.95rem;
+}
+
+.dashboard-container.sidebar-collapsed .submenu {
+    position: absolute;
+    left: 70px;
+    top: 0;
+    width: 180px;
+    z-index: 1001;
+    border-radius: 0 4px 4px 0;
+    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.1);
+    display: none;
+    background-color: #f0b95b;
+    /* Match primary gold */
+}
+
+.dashboard-container.sidebar-collapsed .sidebar-menu li.active>.submenu {
+    display: block;
+}
+
+.dashboard-container.sidebar-collapsed .submenu li a {
+    padding-left: 15px;
+}
+
+.dashboard-container.sidebar-collapsed .sidebar-menu li:hover>.submenu {
+    display: block;
+}
+
+.log-out-btn a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    margin: 15px;
+    border-radius: 4px;
+    background-color: #d9a347;
+    /* Darker gold */
+    color: #333333;
+    /* Dark text */
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.log-out-btn a:hover {
+    background-color: #8b4513;
+    /* Dark brown */
+    color: #ffffff;
+    /* White text */
+}
+
+.dashboard-main {
+    flex: 1;
+    margin-left: 250px;
+    margin-top: 65px;
+    /* Match the main-header height */
+    padding: 0;
+    /* Remove padding to allow full-width backgrounds */
+    transition: all 0.3s ease;
+    background: linear-gradient(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.94)), url('/assets/mosque-pattern-v2.svg');
+    background-repeat: repeat;
+    background-size: 200px;
+}
+
+.dashboard-container.sidebar-collapsed .dashboard-main {
+    margin-left: 70px;
+}
+
+.bottom-menu {
+    margin-top: auto;
+}
+
+/* ----------------------------------------
+ * 13. Dashboard Cards & Content
+ * ---------------------------------------- */
+.dashboard-content {
+    padding: 30px;
+    min-height: 100%;
+}
+
+.dashboard-card {
+    background-color: rgba(245, 245, 245, 0.9);
+    border-radius: 10px;
+    padding: 20px;
+    height: 100%;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.dashboard-card h3 {
+    margin-bottom: 20px;
+    color: #333;
+    font-size: 1.25rem;
+    text-align: center;
+}
+
+.dashboard-card-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.btn-dashboard {
+    background-color: #f0b95b;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 5px;
+    text-align: center;
+    transition: all 0.3s;
+}
+
+.btn-dashboard:hover {
+    background-color: #d9a347;
+    color: white;
+}
+
+/* ----------------------------------------
+ * 14. Responsive Styles
+ * ---------------------------------------- */
+@media (max-width: 991.98px) {
+    .navbar-nav {
+        margin-top: 15px;
+    }
+
+    .auth-buttons {
+        margin-top: 15px;
+        display: flex;
+        justify-content: center;
+    }
+
+    .search-form {
+        margin-right: 0;
+        margin-top: 15px;
+    }
+
+    .hero-section {
+        padding: 80px 0;
+    }
+
+    .hero-section h1 {
+        font-size: 2.5rem;
+    }
+
+    .prayer-schedule {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .section-header h2 {
+        font-size: 1.8rem;
+    }
+
+    .info-box,
+    .location-box {
+        margin-bottom: 30px;
+    }
+
+    .social-media-container {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .social-item {
+        width: 100%;
+        max-width: 300px;
+    }
+
+    .about-text {
+        margin-top: 30px;
+    }
+
+    .prayer-schedule {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .countdown-timer {
+        gap: 10px;
+    }
+
+    .countdown-item span:first-child {
+        font-size: 2rem;
+    }
+
+    /* Dashboard responsive */
+    .dashboard-container {
+        flex-direction: column;
+    }
+
+    .dashboard-sidebar {
+        width: 100%;
+        position: static;
+        height: auto;
+    }
+
+    .dashboard-main {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .hero-section {
+        padding: 60px 0;
+    }
+
+    .hero-section h1 {
+        font-size: 2rem;
+    }
+
+    .prayer-times-table th,
+    .prayer-times-table td {
+        padding: 10px 5px;
+        font-size: 0.9rem;
+    }
+
+    .prayer-schedule {
+        grid-template-columns: 1fr;
+    }
+
+    .countdown-timer {
+        flex-wrap: wrap;
+    }
+
+    .event-card {
+        flex-direction: column;
+    }
+
+    .event-date {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 10px;
+        min-width: auto;
+    }
+
+    .event-date .day,
+    .event-date .month {
+        margin: 0 5px;
+    }
 }

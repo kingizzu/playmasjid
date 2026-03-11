@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <defs>
+    <pattern id="mosque-pattern" patternUnits="userSpaceOnUse" width="100" height="100">
+      <!-- Very light background -->
+      <rect width="100" height="100" fill="#fafafa" />
+      
+      <!-- Main architectural grid pattern inspired by the mosque ceiling -->
+      <path d="M0,20 L100,20 M0,40 L100,40 M0,60 L100,60 M0,80 L100,80" 
+            stroke="#f0f0f0" stroke-width="1" />
+      <path d="M20,0 L20,100 M40,0 L40,100 M60,0 L60,100 M80,0 L80,100" 
+            stroke="#f0f0f0" stroke-width="1" />
+            
+      <!-- Light diagonal structure lines -->
+      <path d="M0,0 L100,100 M100,0 L0,100" 
+            stroke="#f8f8f8" stroke-width="0.8" />
+            
+      <!-- Angular architectural elements -->
+      <path d="M25,0 L50,25 L75,0 M0,25 L25,50 L0,75 M100,25 L75,50 L100,75 M25,100 L50,75 L75,100"
+            stroke="#f4f4f4" stroke-width="1" fill="none" />
+            
+      <!-- Subtle triangular details -->
+      <path d="M40,40 L50,30 L60,40 L60,60 L50,70 L40,60 Z" 
+            fill="#f9f9f9" stroke="#f0f0f0" stroke-width="0.5" />
+      
+      <!-- Very subtle accent points -->
+      <circle cx="20" cy="20" r="1" fill="#f0b95b" opacity="0.1" />
+      <circle cx="80" cy="20" r="1" fill="#f0b95b" opacity="0.1" />
+      <circle cx="20" cy="80" r="1" fill="#f0b95b" opacity="0.1" />
+      <circle cx="80" cy="80" r="1" fill="#f0b95b" opacity="0.1" />
+      <circle cx="50" cy="50" r="2" fill="#f0b95b" opacity="0.1" />
+    </pattern>
+  </defs>
+  
+  <!-- Apply the pattern -->
+  <rect width="100" height="100" fill="url(#mosque-pattern)" />
+</svg>
