@@ -18,6 +18,7 @@ interface Ayah {
     numberInSurah: number;
     text: string;
     translation?: string;
+    audioUrl?: string;
 }
 
 export default function QuranPage() {
@@ -30,6 +31,9 @@ export default function QuranPage() {
     const [loadingAyahs, setLoadingAyahs] = useState(false);
     const [error, setError] = useState('');
     const readerRef = useRef<HTMLDivElement>(null);
+    const audioRef = useRef<HTMLAudioElement>(null);
+    const [playingAyah, setPlayingAyah] = useState<number | null>(null);
+    const [isPlaying, setIsPlaying] = useState(false);
 
     // Fetch all surahs on mount
     useEffect(() => {
@@ -72,21 +76,34 @@ export default function QuranPage() {
         setLoadingAyahs(true);
         setAyahs([]);
         try {
-            // Fetch Arabic + English translation in parallel
-            const [arabicRes, engRes] = await Promise.all([
+            // Fetch Arabic + English translation + Audio in parallel
+            const [arabicRes, engRes, audioRes] = await Promise.all([
                 fetch(`https://api.alquran.cloud/v1/surah/${surah.number}`),
                 fetch(`https://api.alquran.cloud/v1/surah/${surah.number}/en.asad`),
+                fetch(`https://api.alquran.cloud/v1/surah/${surah.number}/ar.alafasy`),
             ]);
-            const [arabicData, engData] = await Promise.all([arabicRes.json(), engRes.json()]);
+            const [arabicData, engData, audioData] = await Promise.all([arabicRes.json(), engRes.json(), audioRes.json()]);
 
             if (arabicData.code === 200) {
                 const arabicAyahs: Ayah[] = arabicData.data.ayahs;
                 const engAyahs = engData.code === 200 ? engData.data.ayahs : [];
+                const audioAyahs = audioData.code === 200 ? audioData.data.ayahs : [];
+                
                 const merged = arabicAyahs.map((a: Ayah, i: number) => ({
                     ...a,
                     translation: engAyahs[i]?.text ?? '',
+                    audioUrl: audioAyahs[i]?.audio ?? '',
                 }));
                 setAyahs(merged);
+                
+                // Reset audio state
+                setPlayingAyah(null);
+                setIsPlaying(false);
+                if (audioRef.current) {
+                    audioRef.current.pause();
+                    audioRef.current.currentTime = 0;
+                }
+
                 // Scroll reader to top
                 setTimeout(() => readerRef.current?.scrollTo({ top: 0, behavior: 'smooth' }), 100);
             }
@@ -94,6 +111,49 @@ export default function QuranPage() {
             setError('Gagal memuatkan surah.');
         } finally {
             setLoadingAyahs(false);
+        }
+    };
+
+    const togglePlayAyah = (ayahNumber: number, audioUrl?: string) => {
+        if (!audioUrl || !audioRef.current) return;
+
+        if (playingAyah === ayahNumber && isPlaying) {
+            audioRef.current.pause();
+            setIsPlaying(false);
+        } else {
+            // If it's a new ayah, change src
+            if (playingAyah !== ayahNumber) {
+                audioRef.current.src = audioUrl;
+                setPlayingAyah(ayahNumber);
+            }
+            audioRef.current.play().catch(e => console.error("Audio play failed", e));
+            setIsPlaying(true);
+        }
+    };
+
+    // Auto-play the next ayah when the current one ends
+    const handleAudioEnded = () => {
+        if (playingAyah === null) return;
+        
+        const currentIndex = ayahs.findIndex(a => a.numberInSurah === playingAyah);
+        if (currentIndex !== -1 && currentIndex < ayahs.length - 1) {
+            const nextAyah = ayahs[currentIndex + 1];
+            if (nextAyah.audioUrl) {
+                togglePlayAyah(nextAyah.numberInSurah, nextAyah.audioUrl);
+                
+                // Scroll to the next ayah element if possible
+                const nextEl = document.getElementById(`ayah-${nextAyah.numberInSurah}`);
+                if (nextEl && readerRef.current) {
+                    nextEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            } else {
+                setIsPlaying(false);
+                setPlayingAyah(null);
+            }
+        } else {
+            // Reached the end of the surah
+            setIsPlaying(false);
+            setPlayingAyah(null);
         }
     };
 
@@ -252,6 +312,23 @@ export default function QuranPage() {
                                         بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
                                     </div>
                                 )}
+                                
+                                {/* Global Surah Play Button */}
+                                <div className="p-3 border-bottom d-flex justify-content-center align-items-center bg-light">
+                                    <button 
+                                        className="btn btn-sm rounded-pill px-4 fw-bold" 
+                                        style={{ backgroundColor: THEME, color: 'white' }}
+                                        onClick={() => {
+                                            if (ayahs.length > 0) {
+                                                togglePlayAyah(ayahs[0].numberInSurah, ayahs[0].audioUrl);
+                                            }
+                                        }}
+                                        disabled={loadingAyahs || ayahs.length === 0}
+                                    >
+                                        <i className={`fas fa-${isPlaying && playingAyah !== null ? 'pause' : 'play'} me-2`}></i>
+                                        {isPlaying && playingAyah !== null ? 'Jeda Bacaan' : 'Mula Bacaan Surah'}
+                                    </button>
+                                </div>
 
                                 {/* Ayahs */}
                                 <div ref={readerRef} style={{ maxHeight: 520, overflowY: 'auto', padding: '0 1rem' }}>
@@ -261,27 +338,43 @@ export default function QuranPage() {
                                             <div className="mt-2 text-muted">Memuatkan ayat...</div>
                                         </div>
                                     ) : (
-                                        ayahs.map(ayah => (
-                                            <div key={ayah.numberInSurah} className="py-3" style={{ borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
-                                                {/* Ayah number badge */}
-                                                <div className="d-flex align-items-center gap-2 mb-2">
-                                                    <div className="d-flex align-items-center justify-content-center rounded-circle" style={{ width: 28, height: 28, backgroundColor: 'rgba(155,17,30,0.1)', color: THEME, fontSize: '0.75rem', fontWeight: 700, flexShrink: 0 }}>
-                                                        {ayah.numberInSurah}
+                                        ayahs.map(ayah => {
+                                            const isAyahActive = playingAyah === ayah.numberInSurah;
+                                            return (
+                                            <div id={`ayah-${ayah.numberInSurah}`} key={ayah.numberInSurah} className="py-3 px-2 rounded" style={{ 
+                                                borderBottom: '1px solid rgba(0,0,0,0.06)',
+                                                backgroundColor: isAyahActive ? 'rgba(155,17,30,0.05)' : 'transparent',
+                                                transition: 'background-color 0.3s ease'
+                                            }}>
+                                                {/* Ayah header */}
+                                                <div className="d-flex align-items-center justify-content-between mb-3">
+                                                    <div className="d-flex align-items-center gap-2">
+                                                        <div className="d-flex align-items-center justify-content-center rounded-circle" style={{ width: 28, height: 28, backgroundColor: isAyahActive ? THEME : 'rgba(155,17,30,0.1)', color: isAyahActive ? 'white' : THEME, fontSize: '0.75rem', fontWeight: 700, flexShrink: 0 }}>
+                                                            {ayah.numberInSurah}
+                                                        </div>
+                                                        {ayah.audioUrl && (
+                                                            <button 
+                                                                onClick={() => togglePlayAyah(ayah.numberInSurah, ayah.audioUrl)}
+                                                                className="btn btn-sm btn-link text-decoration-none p-0"
+                                                                style={{ color: THEME }}
+                                                            >
+                                                                <i className={`fas fa-${isAyahActive && isPlaying ? 'pause-circle' : 'play-circle'} fs-5`}></i>
+                                                            </button>
+                                                        )}
                                                     </div>
-                                                    <div style={{ height: 1, flex: 1, backgroundColor: 'rgba(155,17,30,0.08)' }} />
                                                 </div>
                                                 {/* Arabic text */}
-                                                <div className="text-end mb-2" dir="rtl" style={{ fontSize: '1.55rem', lineHeight: 2.1, fontFamily: '"Traditional Arabic", "Scheherazade New", serif', color: '#1a1a1a' }}>
+                                                <div className="text-end mb-3" dir="rtl" style={{ fontSize: '1.65rem', lineHeight: 2.2, fontFamily: '"Traditional Arabic", "Scheherazade New", serif', color: isAyahActive ? THEME : '#1a1a1a' }}>
                                                     {ayah.text}
                                                 </div>
                                                 {/* Translation */}
                                                 {ayah.translation && (
-                                                    <div style={{ fontSize: '0.83rem', color: '#666', fontStyle: 'italic', lineHeight: 1.6 }}>
+                                                    <div style={{ fontSize: '0.9rem', color: '#666', fontStyle: 'italic', lineHeight: 1.6 }}>
                                                         {ayah.translation}
                                                     </div>
                                                 )}
                                             </div>
-                                        ))
+                                        )})
                                     )}
                                 </div>
                             </>
@@ -294,6 +387,15 @@ export default function QuranPage() {
                     </div>
                 </div>
             </div>
+
+            {/* Hidden Audio Player */}
+            <audio 
+                ref={audioRef}
+                onEnded={handleAudioEnded}
+                onPause={() => setIsPlaying(false)}
+                onPlay={() => setIsPlaying(true)}
+                preload="none"
+            />
 
             <style>{`
                 .quran-page { min-height: 100vh; }

@@ -7,8 +7,15 @@ export default function NextPrayerPage() {
     const [prayerData, setPrayerData] = useState<any>(null);
     const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0 });
     const [nextPrayer, setNextPrayer] = useState({ name: 'Loading...', time: '--:--' });
+    const [isAdhanPlaying, setIsAdhanPlaying] = useState(false);
+    const audioRef = React.useRef<HTMLAudioElement | null>(null);
 
     useEffect(() => {
+        // Request Notification Permission immediately
+        if ('Notification' in window) {
+            Notification.requestPermission();
+        }
+
         fetch('/api/prayer-times')
             .then(res => res.json())
             .then(data => setPrayerData(data))
@@ -37,6 +44,13 @@ export default function NextPrayerPage() {
                 if (prayerDate > now) {
                     setNextPrayer(prayer);
                     const diff = prayerDate.getTime() - now.getTime();
+                    
+                    // Adhan Trigger Logic (when diff is less than 1 second, or when exact match)
+                    // Added flag to prevent continuous looping during that minute
+                    if (diff <= 1000 && diff >= 0 && !isAdhanPlaying) {
+                        triggerAdhan(prayer.name);
+                    }
+
                     setTimeLeft({
                         hours: Math.floor(diff / (1000 * 60 * 60)),
                         minutes: Math.floor((diff / (1000 * 60)) % 60),
@@ -57,7 +71,21 @@ export default function NextPrayerPage() {
         const timer = setInterval(updateCountdown, 1000);
         updateCountdown();
         return () => clearInterval(timer);
-    }, [prayerData]);
+    }, [prayerData, isAdhanPlaying]);
+
+    const triggerAdhan = (prayerName: string) => {
+        setIsAdhanPlaying(true);
+        if (audioRef.current) {
+            audioRef.current.play().catch(console.error);
+        }
+
+        if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('Waktu Solat Masuk', {
+                body: `Telah masuk waktu solat fardhu ${prayerName} untuk kawasan Kota Bharu dan kawasan sewaktu dengannya.`,
+                icon: '/assets/logo.png', // Fallback, will show default if not found
+            });
+        }
+    };
 
     const todayPrayers = prayerData ? [
         { name: 'SUBUH', time: prayerData.Fajr },
@@ -134,6 +162,9 @@ export default function NextPrayerPage() {
                     </div>
                 </div>
             </section>
+            
+            {/* Audio Element Hidden */}
+            <audio ref={audioRef} src="/assets/audio/adhan.mp3" preload="auto"></audio>
 
             <style jsx>{`
         .next-prayer-hero-section {

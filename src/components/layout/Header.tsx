@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import ThemeToggle from './ThemeToggle';
 
 const Header = () => {
   const pathname = usePathname();
@@ -42,6 +43,7 @@ const Header = () => {
             </ul>
 
             <div className="header-actions d-flex align-items-center gap-3">
+              <ThemeToggle />
               <div className="auth-wrapper">
                 {isLoggedIn ? (
                   <div className="dropdown">

@@ -26,6 +26,21 @@
     /* More rounded professional buttons */
 }
 
+/* Dark Mode Overrides */
+:root[data-theme='dark'] {
+    --primary-color: #c91c2c;
+    /* Lighter red for dark mode contrast */
+    --primary-dark: #e5293b;
+    --primary-light: #f75262;
+    --secondary-color: #a0a0a0;
+    --secondary-light: #777777;
+    --text-color: #f0f0f0;
+    --light-text: #ffffff;
+    --background-color: #121212;
+    --shadow-color: rgba(0, 0, 0, 0.5);
+    background-color: var(--background-color);
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -33,20 +48,24 @@
 }
 
 html {
-    background-color: #f5f2ef;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     color: var(--text-color);
-    background-color: #f5f2ef;
+    background-color: var(--background-color);
+    transition: background-color 0.3s ease, color 0.3s ease;
     line-height: 1.6;
     padding-top: 0 !important;
     /* Remove gap */
 }
 
 main {
-    background-color: #f5f2ef !important;
+    background-color: var(--background-color) !important;
+    transition: background-color 0.3s ease;
 }
 
 h1,
@@ -170,6 +189,7 @@ a:hover {
     left: 0;
     right: 0;
     z-index: 1000;
+    transition: background-color 0.3s ease;
 }
 
 .navbar {
@@ -1285,8 +1305,6 @@ a:hover {
 .dashboard-main {
     flex: 1;
     margin-left: 250px;
-    margin-top: 65px;
-    /* Match the main-header height */
     padding: 0;
     /* Remove padding to allow full-width backgrounds */
     transition: all 0.3s ease;

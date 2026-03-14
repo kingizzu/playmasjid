@@ -5,8 +5,10 @@ import Link from 'next/link';
 
 export default function QiblaPage() {
     const [qiblaAngle, setQiblaAngle] = useState<number | null>(null);
+    const [heading, setHeading] = useState<number | null>(null);
     const [error, setError] = useState<string>('');
     const [locationName, setLocationName] = useState('Kota Bharu, Kelantan (Default)');
+    const [needsPermission, setNeedsPermission] = useState(false);
 
     const kaabaLat = 21.4225;
     const kaabaLon = 39.8262;
@@ -28,7 +30,55 @@ export default function QiblaPage() {
     useEffect(() => {
         // Default location: Kota Bharu
         calculateQibla(6.1333, 102.2417);
+
+        // Check if iOS 13+ device orientation permission is needed
+        if (typeof (DeviceOrientationEvent as any) !== 'undefined' && typeof (DeviceOrientationEvent as any).requestPermission === 'function') {
+            setNeedsPermission(true);
+        } else {
+            startCompass();
+        }
+
+        return () => {
+            if (typeof window !== 'undefined') {
+                (window as any).removeEventListener('deviceorientationabsolute', handleOrientation);
+                (window as any).removeEventListener('deviceorientation', handleOrientation);
+            }
+        };
     }, []);
+
+    const startCompass = () => {
+        if (typeof window !== 'undefined') {
+            if ('ondeviceorientationabsolute' in window) {
+                (window as any).addEventListener('deviceorientationabsolute', handleOrientation);
+            } else if ('ondeviceorientation' in window) {
+                (window as any).addEventListener('deviceorientation', handleOrientation);
+            } else {
+                setError('Device orientation is not supported on this device.');
+            }
+        }
+    };
+
+    const requestAccess = () => {
+        if (typeof (DeviceOrientationEvent as any).requestPermission === 'function') {
+            (DeviceOrientationEvent as any).requestPermission()
+                .then((permissionState: string) => {
+                    if (permissionState === 'granted') {
+                        setNeedsPermission(false);
+                        startCompass();
+                    } else {
+                        setError('Compass permission was denied.');
+                    }
+                })
+                .catch(console.error);
+        }
+    };
+
+    const handleOrientation = (event: any) => {
+        let compassHeading = event.webkitCompassHeading || Math.abs(event.alpha - 360);
+        if (compassHeading) {
+            setHeading(compassHeading);
+        }
+    };
 
     const handleGetLocation = () => {
         if (navigator.geolocation) {
@@ -61,7 +111,10 @@ export default function QiblaPage() {
                         <div className="col-md-8">
                             <div className="qibla-card card shadow-lg p-4">
                                 <div className="card-body text-center">
-                                    <div className="qibla-compass-container mb-4 position-relative d-inline-block">
+                                    <div className="qibla-compass-container mb-4 position-relative d-inline-block" style={{
+                                        transform: `rotate(${heading ? -heading : 0}deg)`,
+                                        transition: 'transform 0.1s ease-out'
+                                    }}>
                                         <img src="/assets/qibla-compass.svg" alt="Qibla Compass" className="qibla-compass-large img-fluid" style={{ maxWidth: '300px' }} />
                                         <div
                                             className="compass-arrow position-absolute"
@@ -71,7 +124,6 @@ export default function QiblaPage() {
                                                 backgroundColor: '#9b111e',
                                                 transformOrigin: 'bottom center',
                                                 transform: `translate(-50%, -100%) rotate(${qiblaAngle || 0}deg)`,
-                                                transition: 'transform 0.5s ease-out'
                                             }}
                                         ></div>
                                     </div>
@@ -80,11 +132,23 @@ export default function QiblaPage() {
                                         <h3>Qibla Direction</h3>
                                         <p className="h4" style={{ color: '#9b111e' }}>{qiblaAngle !== null ? `${qiblaAngle}° from North` : 'Calculating...'}</p>
                                         <p className="text-muted">{locationName}</p>
+                                        {heading !== null && (
+                                            <p className="small text-success">
+                                                <i className="fas fa-satellite-dish me-2"></i>Live Compass Active
+                                            </p>
+                                        )}
                                         {error && <p className="text-danger small">{error}</p>}
                                     </div>
 
                                     <div className="qibla-controls mt-4 d-flex justify-content-center gap-3">
-                                        <button onClick={handleGetLocation} className="btn text-white" style={{ backgroundColor: '#9b111e', border: 'none' }}>Get My Location</button>
+                                        <button onClick={handleGetLocation} className="btn text-white" style={{ backgroundColor: '#9b111e', border: 'none' }}>
+                                            <i className="fas fa-map-marker-alt me-2"></i> Get My Location
+                                        </button>
+                                        {needsPermission && (
+                                            <button onClick={requestAccess} className="btn btn-outline-dark">
+                                                <i className="fas fa-compass me-2"></i> Calibrate Compass
+                                            </button>
+                                        )}
                                     </div>
                                 </div>
                             </div>
