@@ -1,16 +1,14 @@
 import { test, expect } from '@playwright/test';
+import { mockPrayerTimes } from './mocks';
+import { seedAuth } from './test-helpers';
 
 test.describe('Next Prayer & Notifications', () => {
   // We need to grant notification permissions for the test
   test.use({ permissions: ['notifications'] });
 
   test.beforeEach(async ({ page }) => {
-    // Login before each test
-    await page.goto('/login');
-    await page.fill('#username', 'admin');
-    await page.fill('#password', 'admin123');
-    await page.click('button[type="submit"]');
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await seedAuth(page);
+    await mockPrayerTimes(page);
   });
 
   test('should navigate to Next Prayer and load the page', async ({ page }) => {

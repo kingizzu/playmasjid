@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/layout/Header";
@@ -62,7 +63,7 @@ export default function RootLayout({
           </AuthProvider>
         </SidebarProvider>
         {/* Bootstrap JS Bundle */}
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" async></script>
+        <Script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" strategy="afterInteractive" />
         {/* Service Worker Registration */}
         <script
           dangerouslySetInnerHTML={{
@@ -79,7 +80,6 @@ export default function RootLayout({
             `,
           }}
         />
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
       </body>
     </html>
   );

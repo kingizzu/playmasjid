@@ -1,13 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { seedAuth } from './test-helpers';
 
 test.describe('Qibla Compass Page', () => {
     test.beforeEach(async ({ page }) => {
-        // Login before each test
-        await page.goto('/login');
-        await page.fill('#username', 'admin');
-        await page.fill('#password', 'admin123');
-        await page.click('button[type="submit"]');
-        await expect(page).toHaveURL(/\/dashboard$/);
+        await seedAuth(page);
     });
 
     test('should load Qibla page and display compass', async ({ page }) => {

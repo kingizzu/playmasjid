@@ -212,7 +212,14 @@ const Home = () => {
                     Masjid Jamek Muhammadi<br />
                     Jalan Sultanah Zainab, Kota Bharu, Kelantan
                   </p>
-                  <button className="btn-card-action">Lihat Peta Lebih Besar</button>
+                  <a
+                    className="btn-card-action"
+                    href="https://www.google.com/maps/place/Masjid+Muhammadi/@6.128796,102.235942,17z"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Lihat Peta Lebih Besar
+                  </a>
                 </div>
               </div>
             </div>
@@ -231,7 +238,9 @@ const Home = () => {
                   <p className="small text-muted mb-3">
                     Arah Kiblat adalah 291° Barat dari lokasi anda
                   </p>
-                  <button className="btn-card-action">Dapatkan Arah Terperinci</button>
+                  <Link className="btn-card-action" href="/qibla">
+                    Dapatkan Arah Terperinci
+                  </Link>
                 </div>
               </div>
             </div>

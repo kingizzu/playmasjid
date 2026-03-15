@@ -13,6 +13,22 @@ export default function LoginPage() {
     const [rememberMe, setRememberMe] = React.useState(false);
     const [error, setError] = React.useState('');
     const [success, setSuccess] = React.useState('');
+    const [showForgot, setShowForgot] = React.useState(false);
+    const [forgotEmail, setForgotEmail] = React.useState('');
+    const [forgotMsg, setForgotMsg] = React.useState('');
+    const [forgotLink, setForgotLink] = React.useState('');
+    const [forgotLoading, setForgotLoading] = React.useState(false);
+
+    const readUsers = () => {
+        if (typeof window === 'undefined') return [];
+        const raw = localStorage.getItem('playmasjid_users');
+        if (!raw) return [];
+        try {
+            return JSON.parse(raw) as Array<{ username: string; email: string; phone: string; password: string; backupCodes: string[] }>;
+        } catch {
+            return [];
+        }
+    };
 
     // Load saved username on mount
     React.useEffect(() => {
@@ -37,9 +53,27 @@ export default function LoginPage() {
             return;
         }
 
-        // Simulate login
-        if ((username === 'admin' && password === 'admin123') ||
-            (username === 'rajaizzudin990@gmail.com' && password === 'chelseafc10')) {
+        // Check override passwords from localStorage (set via reset flow)
+        let overridePass: string | undefined;
+        if (typeof window !== 'undefined') {
+            const raw = localStorage.getItem('playmasjid_password_overrides');
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw) as Record<string, string>;
+                    overridePass = parsed[username];
+                } catch { }
+            }
+        }
+
+        const isOverrideValid = overridePass && password === overridePass;
+        const isDefaultValid =
+            (username === 'admin' && password === 'admin123') ||
+            (username === 'rajaizzudin990@gmail.com' && password === 'chelseafc10');
+        const localUsers = readUsers();
+        const localUser = localUsers.find(u => u.username === username || u.email === username);
+        const isLocalValid = localUser && localUser.password === password;
+
+        if (isOverrideValid || isDefaultValid || isLocalValid) {
 
             // Handle Remember Me
             if (rememberMe) {
@@ -49,10 +83,16 @@ export default function LoginPage() {
             }
 
             // Set global auth state
+            const displayName =
+                username === 'admin' ? 'Admin' :
+                    username === 'rajaizzudin990@gmail.com' ? 'Raja Izzudin' :
+                        (localUser?.username || username);
+            const emailValue = localUser?.email || username;
+
             login({
-                username: username === 'admin' ? 'Admin' : 'Raja Izzudin',
-                email: username,
-                isAdmin: true
+                username: displayName,
+                email: emailValue,
+                isAdmin: username === 'admin'
             });
 
             setSuccess('Log masuk berjaya! Sedang mengalihkan...');
@@ -61,6 +101,44 @@ export default function LoginPage() {
             }, 1500);
         } else {
             setError('Nama pengguna atau kata laluan tidak sah');
+        }
+    };
+
+    const handleForgotSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setForgotMsg('');
+        setForgotLink('');
+
+        if (!forgotEmail) {
+            setForgotMsg('Sila masukkan emel anda.');
+            return;
+        }
+        if (!/^\S+@\S+\.\S+$/.test(forgotEmail)) {
+            setForgotMsg('Emel tidak sah.');
+            return;
+        }
+        setForgotLoading(true);
+        try {
+            const res = await fetch('/api/forgot-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: forgotEmail }),
+            });
+            const data = await res.json().catch(() => null);
+            if (res.ok) {
+                if (data?.resetUrl) {
+                    setForgotLink(data.resetUrl);
+                    setForgotMsg('Pautan reset tersedia. Sila gunakan pautan di bawah.');
+                } else {
+                    setForgotMsg('Jika emel wujud dalam sistem, pautan reset akan dihantar.');
+                }
+            } else {
+                setForgotMsg(data?.error || 'Gagal menghantar emel. Cuba lagi.');
+            }
+        } catch {
+            setForgotMsg('Gagal menghantar emel. Cuba lagi.');
+        } finally {
+            setForgotLoading(false);
         }
     };
 
@@ -123,9 +201,46 @@ export default function LoginPage() {
                                     </div>
                                     <div className="text-center">
                                         <p>Tiada akaun? <Link href="/signup">Daftar</Link></p>
-                                        <p><a href="#">Lupa Kata Laluan?</a></p>
+                                        <p>
+                                            <button
+                                                type="button"
+                                                className="btn btn-link p-0"
+                                                onClick={() => setShowForgot(prev => !prev)}
+                                            >
+                                                Lupa Kata Laluan?
+                                            </button>
+                                        </p>
                                     </div>
                                 </form>
+
+                                {showForgot && (
+                                    <div className="mt-4 p-3 rounded-3" style={{ backgroundColor: '#f8f8f8', border: '1px solid #eee' }}>
+                                        <h6 className="fw-bold mb-2">Reset Kata Laluan</h6>
+                                        <form onSubmit={handleForgotSubmit} className="d-flex flex-column gap-2">
+                                            <input
+                                                type="email"
+                                                className="form-control"
+                                                placeholder="Emel anda"
+                                                value={forgotEmail}
+                                                onChange={(e) => setForgotEmail(e.target.value)}
+                                            />
+                                            <button type="submit" className="btn btn-primary" disabled={forgotLoading}>
+                                                {forgotLoading ? 'Menghantar...' : 'Hantar Pautan Reset'}
+                                            </button>
+                                        </form>
+                                        {forgotMsg && (
+                                            <div className="small mt-2 text-muted">{forgotMsg}</div>
+                                        )}
+                                        {forgotLink && (
+                                            <div className="small mt-2">
+                                                <a href={forgotLink} className="text-decoration-underline">
+                                                    Buka pautan reset kata laluan
+                                                </a>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+
                             </div>
                         </div>
                     </div>

@@ -1,14 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { loginAsAdmin } from './test-helpers';
 
 test.describe('Dashboard Navigation', () => {
   test.beforeEach(async ({ page }) => {
-    // Login before each test
-    await page.goto('/login');
-    await page.fill('#username', 'admin');
-    await page.fill('#password', 'admin123');
-    await page.click('button[type="submit"]');
-    // Wait for redirect to dashboard
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await loginAsAdmin(page);
     await expect(page.locator('h1', { hasText: 'Papan Pemuka' })).toBeVisible();
   });
 
