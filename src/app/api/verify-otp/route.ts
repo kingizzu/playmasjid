@@ -16,7 +16,9 @@ function hashOtp(phone: string, otp: string, secret: string) {
   return crypto.createHmac('sha256', secret).update(`${phone}:${otp}`).digest('hex');
 }
 
-function verifyToken(token: string, secret: string) {
+type OtpPayload = { phone: string; otpHash: string; exp: number };
+
+function verifyToken(token: string, secret: string): OtpPayload | null {
   const [payloadB64, sigB64] = token.split('.');
   if (!payloadB64 || !sigB64) return null;
   const expected = sign(payloadB64, secret);
@@ -26,10 +28,10 @@ function verifyToken(token: string, secret: string) {
 
   try {
     const payloadJson = base64urlToBuffer(payloadB64).toString('utf8');
-    const payload = JSON.parse(payloadJson) as { phone?: string; otpHash?: string; exp?: number };
+    const payload = JSON.parse(payloadJson) as Partial<OtpPayload>;
     if (!payload.phone || !payload.otpHash || !payload.exp) return null;
     if (Date.now() > payload.exp) return null;
-    return payload;
+    return payload as OtpPayload;
   } catch {
     return null;
   }
